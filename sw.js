@@ -1,4 +1,4 @@
-const version="12.20.7", revision="6365425dba94", sizes={
+const version="12.20.8", revision="54082d942662", sizes={
  "art/blocks126.c995e2d54ff8.webp": 165624,
  "art/captains97.e691f5817a34.webp": 180956,
  "art/cities83.d86ab4b6e459.webp": 655330,
@@ -41,7 +41,6 @@ const version="12.20.7", revision="6365425dba94", sizes={
  "art/fields83.7321517ba1bf.webp": 511598,
  "art/frontierVista.3fdaea2eb808.webp": 68324,
  "art/fullsea.1019c04f34b9.webp": 349106,
- "art/map.210d9a98a0d5.webp": 592660,
  "art/marchers.e5d3e0fcc567.webp": 223928,
  "art/merits.53d2f508dcf6.webp": 495024,
  "art/mountain.ebc2d5bd1e03.webp": 74734,
@@ -77,9 +76,9 @@ const version="12.20.7", revision="6365425dba94", sizes={
  "audio/river.772d4f67f144.mp3": 43580,
  "audio/war.498864a25f5b.mp3": 140852,
  "icon.png": 154778,
- "index.html": 503130,
+ "index.html": 1293601,
  "js/capture.cc4bafca8cd6.js": 220522,
- "js/fengqi.8b01360f9300.js": 2789408,
+ "js/fengqi.872194989e80.js": 2789953,
  "js/three.ebcbdacfa59b.js": 687221,
  "manifest.webmanifest": 346
 };
@@ -95,6 +94,7 @@ async function broadcast(state){
 async function warm(){
  const cache=await caches.open(cacheName)
  let count=0
+ const previous=(await caches.keys()).filter(k=>k.startsWith(prefix)&&k!==cacheName)
  const jobs=['index.html',...urls.filter(k=>k!=='index.html')]
  async function worker(){
   while(jobs.length){
@@ -102,9 +102,16 @@ async function warm(){
    let response=await cache.match(url)
    if(!response){
     const hashed=/\.[a-f0-9]{12}\./.test(k)
-    for(let n=0;n<2;n++){
+    // Unchanged content-addressed assets can be reused offline across releases.
+    if(hashed)for(const key of previous){
+     const hit=await caches.match(url,{cacheName:key})
+     if(hit && hit.ok && (await hit.clone().arrayBuffer()).byteLength===sizes[k]){
+      await cache.put(url,hit);response=hit;break
+     }
+    }
+    if(!response)for(let n=0;n<2;n++){
      try{
-      response=await fetch(url,{cache:hashed && !n?'default':'no-cache',credentials:'same-origin'})
+      response=await fetch(url,{cache:k==='index.html'?'reload':hashed && !n?'default':'no-cache',credentials:'same-origin'})
       if(!response.ok || response.type==='opaque')throw Error('Unavailable')
       if(k==='index.html'){
        const html=await response.clone().text()
