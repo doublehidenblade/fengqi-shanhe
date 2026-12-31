@@ -1,4 +1,4 @@
-const version="12.20.8", revision="54082d942662", sizes={
+const version="12.20.9", revision="3880f73d802e", sizes={
  "art/blocks126.c995e2d54ff8.webp": 165624,
  "art/captains97.e691f5817a34.webp": 180956,
  "art/cities83.d86ab4b6e459.webp": 655330,
@@ -78,7 +78,7 @@ const version="12.20.8", revision="54082d942662", sizes={
  "icon.png": 154778,
  "index.html": 1293601,
  "js/capture.cc4bafca8cd6.js": 220522,
- "js/fengqi.872194989e80.js": 2789953,
+ "js/fengqi.698285175235.js": 2789656,
  "js/three.ebcbdacfa59b.js": 687221,
  "manifest.webmanifest": 346
 };
@@ -95,7 +95,8 @@ async function warm(){
  const cache=await caches.open(cacheName)
  let count=0
  const previous=(await caches.keys()).filter(k=>k.startsWith(prefix)&&k!==cacheName)
- const jobs=['index.html',...urls.filter(k=>k!=='index.html')]
+ const priority=k=>k==='index.html'?0:k.startsWith('js/')?1:k.startsWith('audio/')?3:2
+ const jobs=urls.slice().sort((a,b)=>priority(a)-priority(b))
  async function worker(){
   while(jobs.length){
    const k=jobs.shift(), url=absolute(k)
@@ -109,7 +110,7 @@ async function warm(){
       await cache.put(url,hit);response=hit;break
      }
     }
-    if(!response)for(let n=0;n<2;n++){
+    if(!response)for(let n=0;n<3;n++){
      try{
       response=await fetch(url,{cache:k==='index.html'?'reload':hashed && !n?'default':'no-cache',credentials:'same-origin'})
       if(!response.ok || response.type==='opaque')throw Error('Unavailable')
@@ -119,7 +120,10 @@ async function warm(){
       }else if(hashed && (await response.clone().arrayBuffer()).byteLength!==sizes[k])throw Error('Incomplete')
       await cache.put(url,response)
       break
-     }catch(e){if(n)throw e}
+     }catch(e){
+      if(n===2)throw e
+      await new Promise(resolve=>setTimeout(resolve,n===0?400:1600))
+     }
     }
    }
    count++
