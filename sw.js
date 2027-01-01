@@ -1,4 +1,4 @@
-const version="13.7.3", revision="e59dce8cb084", sizes={
+const version="13.7.3", revision="56df49eb9af6", sizes={
  "art/captains97.6b3ea9c48530.webp": 80274,
  "art/cities83.d86ab4b6e459.webp": 655330,
  "art/cover.f14762acb03a.webp": 397480,
@@ -78,16 +78,18 @@ const version="13.7.3", revision="e59dce8cb084", sizes={
  "js/capture.a27c0fdc765f.js": 223891,
  "js/fengqi.b02e67ba0b36.js": 3000996,
  "js/three.ebcbdacfa59b.js": 687221,
- "manifest.webmanifest": 364
+ "manifest.webmanifest": 364,
+ "art/map.210d9a98a0d5.webp": 592660
 };
 const base = self.registration.scope
+const pagesBuild=revision
 const prefix = 'fengqi-static:' + base + ':'
 const cacheName = prefix + revision
 const urls = Object.keys(sizes)
 function absolute(key){return new URL(key, base).href}
 async function broadcast(state){
  const windows = await self.clients.matchAll({type:'window',includeUncontrolled:true})
- for (const w of windows) if(w.url.startsWith(base))w.postMessage({version,...state})
+ for (const w of windows) if(w.url.startsWith(base) && !w.url.slice(base.length).split(/[?#]/)[0].includes('/'))w.postMessage({version,revision,...state})
 }
 async function warm(){
  const cache=await caches.open(cacheName)
@@ -108,10 +110,11 @@ async function warm(){
       await cache.put(url,hit);response=hit;break
      }
     }
-    if(!response)for(let n=0;n<3;n++){
+    if(!response)for(let n=0;n<4;n++){
      try{
-      const documentURL=n===0?'index.html?v='+revision:n===1?'play-now.html':'index.html'
-      response=await fetch(k==='index.html'?absolute(documentURL):url,{cache:k==='index.html'?'no-store':hashed && !n?'default':'no-cache',credentials:'same-origin'})
+      const bust='?release='+pagesBuild+'&attempt='+n+'&t='+Date.now()
+      const documentURL=['index.html?v='+revision,'play-now.html'+bust,'index.html'+bust,bust][n]
+      response=await fetch(k==='index.html'?absolute(documentURL):n ? url+bust : url,{cache:k==='index.html'?'no-store':hashed && !n?'default':'no-cache',credentials:'same-origin'})
       if(!response.ok || response.type==='opaque')throw Error('Unavailable')
       if(k==='index.html'){
        const html=await response.clone().text()
@@ -120,7 +123,7 @@ async function warm(){
       await cache.put(url,response)
       break
      }catch(e){
-      if(n===2)throw e
+      if(n===3)throw Error(k+': '+e.message)
       await new Promise(resolve=>setTimeout(resolve,n===0?400:1600))
      }
     }
@@ -133,7 +136,7 @@ async function warm(){
 }
 self.addEventListener('install',e=>e.waitUntil((async()=>{
  try {await warm();await self.skipWaiting()}
- catch(err){await broadcast({error:true});throw err}
+ catch(err){await broadcast({error:true,reason:String(err)});throw err}
 })()))
 self.addEventListener('activate',e=>e.waitUntil((async()=>{
  await self.clients.claim()
@@ -168,7 +171,7 @@ async function launch(request,cached){
 self.addEventListener('fetch',e=>{
  if(e.request.method!=='GET'||!e.request.url.startsWith(base))return
  const path=e.request.url.slice(base.length).split('?')[0]
- const k=path===''?'index.html':path
+ const k=(path===''||path==='play-now.html')?'index.html':path
  if(!Object.hasOwn(sizes,k))return
  e.respondWith((async()=>{
   const cached=await caches.open(cacheName).then(c=>c.match(absolute(k))).catch(()=>null)
