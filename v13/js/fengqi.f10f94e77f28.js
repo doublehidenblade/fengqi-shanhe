@@ -4038,7 +4038,7 @@ globalThis.B = (() => {
     const spearhead=u.name==='乐进'&&!u.incap75
     const speed=(spearhead?1.4:1)*(u.unit==='陷阵营'?1.4:1)*(u.driven?1.2:1)
     const duration=(6+clamp(b.wallLevel,1,5)*1.25)/(speed*(.75+.25*u.hp/u.max))
-    const taken=b.all.filter(v=>climbing124(v)&&v.climb124.front79===front&&v.climb124.lane===l)
+    const taken=b.all.filter(v=>v.hp>0&&!v.dead&&!v.escaped&&climbing124(v)&&v.climb124.front79===front&&v.climb124.lane===l)
     const bias=(l===1?[94,-94]:[0,37,-37]).find(t=>!taken.some(v=>v.climb124.bias===t))
     if(bias==null)return
     u.ladder124=true
@@ -7915,6 +7915,12 @@ globalThis.B = (() => {
   function remove(b,u){
     u.fleeing=false;u.exit=b.time;u.safe=Math.max(0,Math.round(u.hp))
     u.escaped=u.safe>0;u.dead=!u.escaped
+    // 退出战场才让出梯位。还在下梯撤退的活兵和暂时受控的队伍仍占原位。
+    if(climbing124(u)){
+      const c=u.climb124
+      releaseGuard135(u,c)
+      c.fallen=b.time;c.done=true
+    }
     if(u.dead){
       if(u.skiff124){
         u.skiffLost133=true;u.skiffEnd133=b.time
