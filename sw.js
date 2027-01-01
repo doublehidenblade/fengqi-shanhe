@@ -1,4 +1,4 @@
-const version="13.7.0", revision="c1170b39b374", sizes={
+const version="13.7.1", revision="19f7414c832a", sizes={
  "art/blocks126.381c664fd6a1.webp": 42766,
  "art/captains97.6b3ea9c48530.webp": 80274,
  "art/cities83.d86ab4b6e459.webp": 655330,
@@ -76,9 +76,9 @@ const version="13.7.0", revision="c1170b39b374", sizes={
  "audio/river.06fa13cf1aba.mp3": 31196,
  "audio/war.e0690363c9dd.mp3": 100676,
  "icon.png": 154778,
- "index.html": 1338693,
- "js/capture.6566d47ea06a.js": 221437,
- "js/fengqi.da4f7e0993d1.js": 3097303,
+ "index.html": 1339357,
+ "js/capture.08ff9d010d1f.js": 224379,
+ "js/fengqi.119d2e254e0b.js": 3105923,
  "js/three.ebcbdacfa59b.js": 687221,
  "manifest.webmanifest": 364
 };
