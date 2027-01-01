@@ -1,21 +1,25 @@
 # 三国：烽起山河
 
-[在线开玩](https://doublehidenblade.github.io/fengqi-shanhe/) · 网页试玩版 13.5.0
+[在线开玩](https://doublehidenblade.github.io/fengqi-shanhe/) · 网页试玩版 13.6.0
 
 打开链接即可进入主菜单，无需注册或安装。手机建议横屏，首次打开请保持联网，等主菜单显示「可离线游玩」后再断网。
 
 ## 网页更新
 
-主入口与 [v13 入口](https://doublehidenblade.github.io/fengqi-shanhe/v13/) 同步为 13.5.0，分别沿用各自的本机进度。若旧版离线缓存仍在，打开[主入口新版](https://doublehidenblade.github.io/fengqi-shanhe/play-now.html)或 [v13 新版](https://doublehidenblade.github.io/fengqi-shanhe/v13/play-now.html)，不必清除站点数据。
+主入口与 [v13 入口](https://doublehidenblade.github.io/fengqi-shanhe/v13/) 同步为 13.6.0，分别沿用各自的本机进度。若旧版离线缓存仍在，打开[主入口新版](https://doublehidenblade.github.io/fengqi-shanhe/play-now.html)或 [v13 新版](https://doublehidenblade.github.io/fengqi-shanhe/v13/play-now.html)，不必清除站点数据。
 
 在「自定战局 → 整军试阵」里试试关羽先冲或等陈到接敌。在小地图旁切换兵力、武将和战法，轻点检视，双击定位。
+
+## 三方争城
+
+两支互为敌军的攻方和守军可在同一座城交战。右侧两列军牌、头顶兵力和小地图使用红、紫两色区分。攻方独占广场 12 秒即可拿下城池。点「协同出兵」可请盟军截击指定敌军，也能请求渡水救援。
 
 ## 第一次玩
 
 1. 选「天下征战」，再点「跟着教程起兵」。初次游玩默认选 219 年的刘备。也可以在同一剧本选曹操、孙权，三人都有首战教学。
-2. 开局提示会高亮自己的城池，小地图用白点标出位置。提示结束后，城名的蓝色边框表示我方。跟着高亮指引，先打退城外的叛军。
+2. 开局提示会高亮自己的城池，小地图用白点标出位置。提示结束后，城名的蓝色边框表示我方。跟着高亮指引，率九队打退城外的叛军。旧存档保留原有部队。
 3. 亲自施放一次战法后，可以打开「自动战法」。浏览器会记住开关状态，随时可以改。
-4. 战后点「任务」查看下一个目标。想重看说明，可以回到首页打开「玩法帮助」。
+4. 战后点「任务」查看下一个目标。可单独重放练习，在「反馈演练」里不会真的提交。
 
 ## 战场军报与调兵
 
