@@ -1,12 +1,12 @@
 # 三国：烽起山河
 
-[在线开玩](https://doublehidenblade.github.io/fengqi-shanhe/) · 网页试玩版 13.4.0
+[在线开玩](https://doublehidenblade.github.io/fengqi-shanhe/) · 网页试玩版 13.5.0
 
 打开链接即可进入主菜单，无需注册或安装。手机建议横屏，首次打开请保持联网，等主菜单显示「可离线游玩」后再断网。
 
 ## 网页更新
 
-主入口与 [v13 入口](https://doublehidenblade.github.io/fengqi-shanhe/v13/) 同步为 13.4.0，分别沿用各自的本机进度。若旧版离线缓存仍在，打开[主入口新版](https://doublehidenblade.github.io/fengqi-shanhe/play-now.html)或 [v13 新版](https://doublehidenblade.github.io/fengqi-shanhe/v13/play-now.html)，不必清除站点数据。
+主入口与 [v13 入口](https://doublehidenblade.github.io/fengqi-shanhe/v13/) 同步为 13.5.0，分别沿用各自的本机进度。若旧版离线缓存仍在，打开[主入口新版](https://doublehidenblade.github.io/fengqi-shanhe/play-now.html)或 [v13 新版](https://doublehidenblade.github.io/fengqi-shanhe/v13/play-now.html)，不必清除站点数据。
 
 在「自定战局 → 整军试阵」里试试关羽先冲或等陈到接敌。在小地图旁切换兵力、武将和战法，轻点检视，双击定位。
 
@@ -16,6 +16,12 @@
 2. 开局提示会高亮自己的城池，小地图用白点标出位置。提示结束后，城名的蓝色边框表示我方。跟着高亮指引，先打退城外的叛军。
 3. 亲自施放一次战法后，可以打开「自动战法」。浏览器会记住开关状态，随时可以改。
 4. 战后点「任务」查看下一个目标。想重看说明，可以回到首页打开「玩法帮助」。
+
+## 战场军报与调兵
+
+点战场上方三条军报可暂停查看全场记录，含用计成败、施放战法、击溃与城防易手。底色是战局利弊，蓝色和红色的姓名分别代表友军与敌军。
+
+选择己方城池，点「驻军名册」旁的「补员」即可调配。默认按城均分，本季有至少两队缺兵且名额不够补满时可拖动。点「外交 → 协同出兵」查看攻城和迎击条件，盟军出发后可追踪行程。
 
 ## 游玩时查规则
 
