@@ -1,5 +1,4 @@
-const version="13.7.1", revision="19f7414c832a", sizes={
- "art/blocks126.381c664fd6a1.webp": 42766,
+const version="13.7.2", revision="9b5835f761b5", sizes={
  "art/captains97.6b3ea9c48530.webp": 80274,
  "art/cities83.d86ab4b6e459.webp": 655330,
  "art/cover.f14762acb03a.webp": 397480,
@@ -45,7 +44,6 @@ const version="13.7.1", revision="19f7414c832a", sizes={
  "art/merits.21d7a225ebbc.webp": 127980,
  "art/mountain.54e2042c5e13.webp": 29294,
  "art/northCampaign.187d4ce54975.webp": 29156,
- "art/rampart91.7c1306f5f9a9.webp": 10290,
  "art/riverCampaign.ae013a07a763.webp": 24704,
  "art/sealsA.ca0ec7764f89.webp": 332360,
  "art/sealsB.b56e7d28f3eb.webp": 331176,
@@ -76,9 +74,9 @@ const version="13.7.1", revision="19f7414c832a", sizes={
  "audio/river.06fa13cf1aba.mp3": 31196,
  "audio/war.e0690363c9dd.mp3": 100676,
  "icon.png": 154778,
- "index.html": 1339357,
- "js/capture.08ff9d010d1f.js": 224379,
- "js/fengqi.119d2e254e0b.js": 3105923,
+ "index.html": 1338957,
+ "js/capture.a27c0fdc765f.js": 223891,
+ "js/fengqi.7416a71e5e8c.js": 2993270,
  "js/three.ebcbdacfa59b.js": 687221,
  "manifest.webmanifest": 364
 };

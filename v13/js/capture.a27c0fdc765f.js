@@ -98,11 +98,9 @@ async function capture(game){
  // 三维舆图、城池和战场共用 surface11，engine11 已保留绘图缓冲区。
  // html2canvas 直接复制这一帧。战场上方透明的 tt-field 只接收触控，避免误取空图。
  const surface=game?.querySelector('canvas.surface11')
- const field=surface?null:game?.querySelector('canvas.tt-field')
- const frame=field?.toDataURL('image/png')
  // NATIVE SNAP
- if(!surface&&!frame&&game&&ios)return await squeeze('data:image/jpeg;base64,'+await ios.postMessage('snapshot'))
- if(!surface&&!frame&&game&&location.hostname==='fengqi.invalid'&&/; wv\)/.test(navigator.userAgent)){
+ if(!surface&&game&&ios)return await squeeze('data:image/jpeg;base64,'+await ios.postMessage('snapshot'))
+ if(!surface&&game&&location.hostname==='fengqi.invalid'&&/; wv\)/.test(navigator.userAgent)){
   const shot=prompt('fq-local-frame')
   if(shot)return await squeeze('data:image/jpeg;base64,'+shot)
  }
@@ -111,7 +109,7 @@ async function capture(game){
   width:game?1280:innerWidth,height:game?720:innerHeight,
   scale:game?.8:Math.min(1,1024/Math.max(innerWidth,innerHeight)),x:0,y:game?0:scrollY,
   logging:false,imageTimeout:4500,backgroundColor:'#241813',
-  ignoreElements:el=>(el.id==='modal'&&!!el.querySelector('[data-do=retry]'))||el.tagName==='VIDEO'||el.tagName==='SCRIPT'||el.tagName==='TEXTAREA'||!!(surface&&el.matches('.arena11 canvas.tt-field')),
+  ignoreElements:el=>(el.id==='modal'&&!!el.querySelector('[data-do=retry]'))||el.tagName==='VIDEO'||el.tagName==='SCRIPT'||el.tagName==='TEXTAREA',
   onclone:async doc=>{
    // 只在副本解除竖握旋转和缩放，保留原来的行内主题与尺寸设置。
    const copy=game?doc.querySelector('#game'):doc.body
@@ -124,7 +122,7 @@ async function capture(game){
     [data-fq-copy] .war83 .order83>html2canvaspseudoelement{display:none!important}
     [data-fq-copy] .tt-dock .tt-orders>.clear136{background:#48281b!important;box-shadow:none!important}`
    copy.appendChild(css)
-   if(surface||frame){
+   if(surface){
     // 截图工具不识别扇形遮罩，直接克隆会把两军原画遮成纯色。仅在截图副本中替换为同进度的 SVG 外沿。
     for(const item of doc.querySelectorAll('.seal88,.sealStamp97')){
      if(!item.querySelector('.sealArt97'))continue
@@ -152,17 +150,11 @@ async function capture(game){
      item.append(ring)
     }
    }
-   if(frame){
-    const old=doc.querySelector('canvas.tt-field'),still=doc.createElement('img')
-    still.className=old.className;still.style.cssText=old.style.cssText
-    still.width=old.width;still.height=old.height
-    still.src=frame;old.replaceWith(still)
-    await still.decode()
-   }
+
   }
  })
  // 有的浏览器会把包含战法特效的画面合成全黑。此时直接取游戏画布，避开弹窗与空白图。
- if(frame||surface){
+ if(surface){
   const sample=document.createElement('canvas')
   sample.width=24;sample.height=14
   const ctx=sample.getContext('2d')
@@ -170,7 +162,7 @@ async function capture(game){
   const pixels=ctx.getImageData(0,0,24,14).data
   let bright=0
   for(let i=0;i<pixels.length;i+=4)if(pixels[i]+pixels[i+1]+pixels[i+2]>110)bright++
-  if(bright<18)return await squeeze(frame||surface.toDataURL('image/png'))
+  if(bright<18)return await squeeze(surface.toDataURL('image/png'))
  }
  return await squeeze(canvas.toDataURL('image/jpeg',.92))
 }
