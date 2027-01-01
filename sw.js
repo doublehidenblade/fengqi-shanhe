@@ -110,11 +110,12 @@ async function warm(){
     }
     if(!response)for(let n=0;n<3;n++){
      try{
-      response=await fetch(url,{cache:k==='index.html'?'reload':hashed && !n?'default':'no-cache',credentials:'same-origin'})
+      const documentURL=n===0?'index.html?v='+revision:n===1?'play-now.html':'index.html'
+      response=await fetch(k==='index.html'?absolute(documentURL):url,{cache:k==='index.html'?'no-store':hashed && !n?'default':'no-cache',credentials:'same-origin'})
       if(!response.ok || response.type==='opaque')throw Error('Unavailable')
       if(k==='index.html'){
        const html=await response.clone().text()
-       if(!html.includes('name="fengqi-version" content="'+version+'"'))throw Error('Different release')
+       if(!html.includes('name="fengqi-version" content="'+version+'"')||!html.includes('</html>')||!urls.filter(x=>x.startsWith('js/')).every(name=>html.includes(name)))throw Error('Different release')
       }else if(hashed && (await response.clone().arrayBuffer()).byteLength!==sizes[k])throw Error('Incomplete')
       await cache.put(url,response)
       break
@@ -150,6 +151,20 @@ self.addEventListener('message',e=>{
   }catch{e.source?.postMessage({version,error:true})}
  })())
 })
+// Keep the last complete offline copy. Check for a newer page on a live launch.
+// Never serve a stale CDN response over a newer installed game.
+async function launch(request,cached){
+ if(!cached)return fetch(request)
+ const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),2600)
+ try{
+  const r=await fetch(request,{cache:'no-store',signal:ctrl.signal})
+  if(!r.ok||r.status!==200)return cached
+  const h=await r.clone().text(),m=h.match(/name="fengqi-version" content="([0-9.]+)"/)
+  if(m&&m[1].localeCompare(version,'en',{numeric:true})>0&&h.includes('</html>')&&h.includes('./js/fengqi.'))return r
+  return cached
+ }catch{return cached}
+ finally{clearTimeout(timer)}
+}
 self.addEventListener('fetch',e=>{
  if(e.request.method!=='GET'||!e.request.url.startsWith(base))return
  const path=e.request.url.slice(base.length).split('?')[0]
@@ -157,6 +172,7 @@ self.addEventListener('fetch',e=>{
  if(!Object.hasOwn(sizes,k))return
  e.respondWith((async()=>{
   const cached=await caches.open(cacheName).then(c=>c.match(absolute(k))).catch(()=>null)
+  if(k==='index.html')return launch(e.request,cached)
   if(cached)return cached
   return fetch(e.request)
  })())
