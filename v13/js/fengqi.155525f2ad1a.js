@@ -4002,6 +4002,27 @@ globalThis.B = (() => {
     return f?point79(f,l,d,t):{x:b.wallX+(b.holder?-d:d),y:laneY(l)+t/S79}
   }
   function climbing124(u){return u.climb124&&!u.climb124.done}
+  // 眩晕会在 engage 中提前返回。悬标和军报直接读控制状态，不从梯子是否移动猜测原因。
+  function ladderHalt157(u){
+    if(!climbing124(u)||u.fleeing||u.turned||u.climb124.reversing135)return ''
+    return u.stopped?'stopped':u.bind?'bind':u.intent?.type==='hold'?'hold':''
+  }
+  function ladderTag157(u){
+    const key=ladderHalt157(u)
+    if(!key)return ''
+    if(key==='hold')return '奉命待机'
+    return (key==='stopped'?'眩晕 ':'缚足 ')+Math.ceil(u[key])+'秒'
+  }
+  function ladderAlert157(b,u,c){
+    const key=ladderHalt157(u)
+    if((c.halt157||'')===key)return
+    c.halt157=key
+    if(!key||key==='hold')return
+    const phase=c.raise135<1?'架梯':'登城',reason=key==='stopped'?'眩晕':'缚足'
+    const source=u.origins[key]
+    marker(b,u,reason+' · '+phase+'暂停','#ffdc98',true)
+    emit77(b,u,phase+'暂停 · '+reason,(source?source+' · ':'')+'剩余 '+Math.ceil(u[key])+' 秒','harm',2)
+  }
   function breach(b,u,l,front=null,wall=null){
     if(!crew130(u)||interior(b,u)||!front&&atSea(b,l))return
     const bridge=bridge127(b,front,l)
@@ -4048,6 +4069,7 @@ globalThis.B = (() => {
       if(u.guard135)u.guard135=null
       if(!climbing124(u))continue
       const c=u.climb124
+      ladderAlert157(b,u,c)
       c.guard135=null
       if(visible75(u)&&!c.reversing135&&c.up135>=.84&&c.down135===0)climb.push(u)
     }
@@ -8690,7 +8712,7 @@ globalThis.B = (() => {
     }
     return {points,goal,move:!!move,tone:move?'#b4ffcd':'#ffca8a',opacity}
   }
-  return {ranks22,pursue14,places136,place136,replan154,orderFire132,gate129,switchGate129,betrayGate129,remaining154,slots128,scenario127,moat127,hasMoat127,bridge127,hitBridge127,harbor126,fleet124,vessel124,post125,canCapture125,ramDistance124,ladderPoint124,closing122,horseLimit122,waits120,siegeTools120,site118,wall118,fit118,engineFront117,weakest117,orderLine115,flagKind98,brokenFlag99,unitName95,atSea,traits93,field93,gather93,fortHit90,rallyable77,through,point79,nearest79,title79,closed79,hit79,takeOver78,guardTarget78,traits77,extra77,risks76,traits75,notes75,tactic73,field73,intrigue,plotNotice,needsAmmo,inRange,arrowReach136:(v,w)=>distance(v,w)<225,panel,terrains,preview,matchup,arts,limit,defaultArts,aim,pick,inspect,command,accepts120,formation,sectionAt,sectionName,sealed,protectedByWall,wallCover,units,skills,traits,tier73,ability,support,supports,planOptions,weather,plans,create,step,cast};
+  return {ranks22,pursue14,places136,place136,replan154,orderFire132,gate129,switchGate129,betrayGate129,remaining154,slots128,scenario127,moat127,hasMoat127,bridge127,hitBridge127,harbor126,fleet124,vessel124,post125,canCapture125,ramDistance124,ladderPoint124,ladderTag157,closing122,horseLimit122,waits120,siegeTools120,site118,wall118,fit118,engineFront117,weakest117,orderLine115,flagKind98,brokenFlag99,unitName95,atSea,traits93,field93,gather93,fortHit90,rallyable77,through,point79,nearest79,title79,closed79,hit79,takeOver78,guardTarget78,traits77,extra77,risks76,traits75,notes75,tactic73,field73,intrigue,plotNotice,needsAmmo,inRange,arrowReach136:(v,w)=>distance(v,w)<225,panel,terrains,preview,matchup,arts,limit,defaultArts,aim,pick,inspect,command,accepts120,formation,sectionAt,sectionName,sealed,protectedByWall,wallCover,units,skills,traits,tier73,ability,support,supports,planOptions,weather,plans,create,step,cast};
 })();
 
 ;
@@ -21380,6 +21402,7 @@ function grade13(b,r){
  return r.win?(ratio('left')>=.75?'大胜':'小胜'):(ratio('left')>=.15&&ratio('right')<=.5?'小败':'大败')
 }
 function home(){
+ if(training==='border')visit=null
  play=null;paused=false;cancelAnimationFrame(raf);g=null;training=null
  change('home',`<div class="cover" role="group" aria-label="三国：烽起山河"><span class="seal134" aria-hidden="true">三<br>国</span><div class="embers">${Array.from({length:30},(_,i)=>`<i style="left:${42+Math.random()*66}%;top:${40+Math.random()*70}%;width:${2+i%4}px;height:${1+i%3}px;animation-duration:${3+i%6}s;animation-delay:-${i}s"></i>`).join('')}</div><div class="row tools">${tools()}</div>${releaseControls()}<div class="opening nian col enter">
  <div class="row entry155">${btn('campaign132','<b>天下征战</b><small>大地图 · 经营城池，调兵出征</small>','titlebutton',false,'天下征战')+btn('expedition','<b>历史战役</b><small>选将布阵，连续作战</small>','titlebutton dark',false,'历史战役')}</div>
@@ -21891,7 +21914,7 @@ A.reports=(tab='0')=>{
 }
 
 function setupLetter141(){
- window.setupFeedback?.({version:'13.7.2',info:()=>{
+ window.setupFeedback?.({version:'13.7.3',info:()=>{
   const names={home:'主菜单',setup:'择主起兵',map:'舆图',city:'城池',court:'朝廷',deploy:'备战',battle:play?.setup83?'战场部署':'战斗',result:'战果',expedition:'历史战役',skirmish:'自定义战役',awards:'战后整备',heir129:'继承人'}
   return (names[screenName]||screenName||'主菜单')+(modal.innerHTML&&!modal.querySelector('[data-do=retry]')?' · 弹窗':'')
  },pause:()=>{
@@ -25217,7 +25240,7 @@ function deploy(i=0){
  const screenTag=c.chaseSide129==='left'?(c.ambushed79?'追骑中伏':p.wave79===1&&p.ambush79?'识破敌伏':'追击接战'):(c.ambushed79?'伏击得手':p.wave79===1&&p.ambush79?'伏击被识破':'迎击追骑')
  const battleTag79=c.cover129?screenTag:c.chaseSide129?(c.chaseSide129==='left'?'追击敌军':'遭敌追击'):c.outpost81?'城外野战':c.outsideWave81?'援军':c.ambushed79?(c.ambushed79==='left'?'中伏，士气 −12':'伏击 · 正面与两翼'):p.ambush79&&p.wave79===1?(p.ambush79.own==='right'?'识破敌伏':'伏击未成'):c.wide79?'多路会战':'换将'
  const controls79=training===null?(deploymentButton21(p)+(join79?btn('lines79',(battleTag79==='换将'?'换将 '+left.length+'/'+C.capacityLine79(left[0]):battleTag79)+(p.bench79.left.length?' · 预备 '+p.bench79.left.length+' 队':''),'march79'+(c.ambushed79?' shock79':'')):'')+(b.observer80?'':btn('withdraw79',p.defender===g.player&&p.wave79===1&&c.intercept80?'不出港':p.immediate&&!(p.wave79>1)?'取消 / 撤退':'退路','back79'))):''
- change('deploy',`<div class="abs field ${uiWave} prepSeason83 s${b.season}"></div><div class="bar tt-title">${flag(g.player)}<h2>${battlePlace129(p)} · ${battleName}</h2>${btn('ttTerrain',b.terrain+' · '+seasonAt(b)+' ›','pill')}<div class="grow"></div>${b.tri136?'<span class="seats136">'+b.tri136.names.map((n,i)=>'<b>'+n+' '+(i===b.holder?'守城':b.tri136.fronts[i]+'门')+' '+fmt(troops((i?right:left).filter(u=>u.party136===i)))+'</b>').join('')+'</span>':`<span>${b.observer80?'盟军':left.some(s=>s.ally80)?'联军':'我军'} <strong>${fmt(troops(left))}</strong>　对　${p.rebel79?"叛军":C.lord129(g,enemy)+"军"} <span class="bad">${fmt(troops(right))}${p.bench79?.right?.length?' ＋备 '+fmt(troops(p.bench79.right)):''}</span></span>`}<div class="grow"></div>${controls79||(b.sortie79?(b.landing128?'围城当季 · 岸边可布阵':b.waterFront128?'攻方已占岸':'攻方据守门外'):b.siege?(defender==='left'?'我':'敌')+'城防 '+Math.round(b.wall)+'% · 掩护 '+pct(B.wallCover(b)):sea?'临水登舟 · 提防火攻':'野战')} ${circ('menu','单','菜单')}</div>
+ change('deploy',`<div class="abs field ${uiWave} prepSeason83 s${b.season}"></div><div class="bar tt-title">${flag(g.player)}<h2>${battlePlace129(p)} · ${battleName}</h2>${btn('ttTerrain',b.terrain+' · '+seasonAt(b)+' ›','pill')}<div class="grow"></div>${b.tri136?'<span class="seats136">'+b.tri136.names.map((n,i)=>'<b>'+n+' '+(i===b.holder?'守城':b.tri136.fronts[i]+'门')+' '+fmt(troops((i?right:left).filter(u=>u.party136===i)))+'</b>').join('')+'</span>':`<span>${b.observer80?'盟军':left.some(s=>s.ally80)?'联军':'我军'} <strong>${fmt(troops(left))}</strong>　对　${p.rebel79?"叛军":C.lord129(g,enemy)+"军"} <span class="bad">${fmt(troops(right))}${p.bench79?.right?.length?' ＋备 '+fmt(troops(p.bench79.right)):''}</span></span>`}<div class="grow"></div>${controls79||(b.sortie79?(b.landing128?'围城当季 · 岸边可布阵':b.waterFront128?'攻方已占岸':'攻方据守门外'):b.siege?(defender==='left'?'我':'敌')+'城防 '+Math.round(b.wall)+'% · 掩护 '+pct(B.wallCover(b)):sea?'临水登舟 · 提防火攻':'野战')} ${training==='border'?btn('menu','退出演武','pill'):circ('menu','单','菜单')}</div>
  <aside id="readSeal96" role="tooltip" hidden></aside><output id="impact92" role="status" aria-live="polite" hidden></output>
  <div id="unitpeek" class="wood" hidden></div><div class="row deploymain"><div class="prep rosters136 ${uiWave}">
  ${group(left,false)}${group(right,true)}
@@ -26238,7 +26261,7 @@ A.notes=()=>{
  ${play.setup83?'':tacticsHint(play)+siegeNotice(play)}${(play.setup83&&!play.holder?[]:play.aid).map(s=>'<p class="sm"><strong>'+(play.holder?'我':'敌')+'军 · '+s.name+'</strong>　'+s.source+'　'+s.desc+'</p>').join('')}
  </div>${btn('resume','返回战场','btn hot')}`,1120,'pause',play.setup83?'':weakLink76(play,'notes'))
 }
-A.pause=()=>{if(!play)return;if(practiceRun21){paused=true;return pop('背冲演练 · 暂停',btn('resume','继续演练','btn hot')+btn('exitRide21','退出演练 · 回教学百科','btn'),590,'resume')}showArmy120(false);endRead96();A.unaim();paused=true;hideTroop();pop('战斗暂停',`<div class="grid return132">${btn('resume',play.setup83?'返回部署':planning?'继续下令':'继续战斗','btn hot')+btn('confirmHome13','回主菜单','btn menuReturn13')}</div><div class="col">${(training===null&&play.siege&&play.holder===1&&!play.observer80&&!play.pursuit?btn('campBack81','撤回城外大营','btn'):'')+(play.setup83&&!play.observer80?btn('replayDeploy14','重看镜头与布阵','btn'):'')+btn('notes','指挥帮助')+'<button type="button" class="btn" data-letter>截图反馈</button>'+btn('finish',play.setup83?'自动推演'+battleCost99():'自动推演余下战斗')+btn('retry',training===null?'读取战前存档':'重新备战')+(training===null?'':btn('leaveBattle','退出战斗'))}</div>`,644,'resume',typeof guideSwitch83==='function'?guideSwitch83():'')}
+A.pause=()=>{if(!play)return;if(practiceRun21){paused=true;return pop('背冲演练 · 暂停',btn('resume','继续演练','btn hot')+btn('exitRide21','退出演练 · 回教学百科','btn'),590,'resume')}showArmy120(false);endRead96();A.unaim();paused=true;hideTroop();pop('战斗暂停',`<div class="grid return132">${btn('resume',play.setup83?'返回部署':planning?'继续下令':'继续战斗','btn hot')+btn('confirmHome13',training==='border'?'退出演武 · 回主菜单':'回主菜单','btn menuReturn13')}</div><div class="col">${(training===null&&play.siege&&play.holder===1&&!play.observer80&&!play.pursuit?btn('campBack81','撤回城外大营','btn'):'')+(play.setup83&&!play.observer80?btn('replayDeploy14','重看镜头与布阵','btn'):'')+btn('notes','指挥帮助')+'<button type="button" class="btn" data-letter>截图反馈</button>'+btn('finish',play.setup83?'自动推演'+battleCost99():'自动推演余下战斗')+btn('retry',training===null?'读取战前存档':'重新备战')+(training===null?'':btn('leaveBattle','退出战斗'))}</div>`,644,'resume',typeof guideSwitch83==='function'?guideSwitch83():'')}
 A.confirmHome13=()=>{
  const history=training==='expedition',camp=training===null
  const msg=camp?'保留战前进度。下次进入从战前重新开始。':history?'保留本次战役的营地记录。本场从战前重新开始。':'退出将结束本次演练，战斗过程不会保存。'
@@ -30531,17 +30554,18 @@ function apkLink(cls){
  return `<a data-fq-update class="${cls}${updateState===1?' newApk':''}" href="https://fengqi.invalid/check-update">${updateState===1?'发现新版':'检查更新'}</a>`
 }
 function releaseControls(){
- return `<div class="releaseLinks">${offlineState83?'<div role="status" class="offline83">'+offlineState83+'</div>':''}${btn('changes','版本说明 · 13.7.2','releaseBtn')}${inApk?apkLink('releaseBtn'):''}</div>`
+ return `<div class="releaseLinks">${offlineState83?'<div role="status" class="offline83">'+offlineState83+'</div>':''}${btn('changes','版本说明 · 13.7.3','releaseBtn')}${inApk?apkLink('releaseBtn'):''}</div>`
 }
-A.changes=()=>pop('三国：烽起山河　·　版本 13.7.2',`<div class="row"><div class="releasePicture">${face('张郃',202)}</div><div class="col grow releaseNotes">
- <p><strong>亲临战场</strong>　野战、攻城、解围和水战统一使用三维战场，演练与教学也使用同一套镜头和操作。</p>
- <p><strong>画面中断</strong>　战斗暂停，恢复后可继续。无法启动时可返回备战，不会自动结算。</p>
+A.changes=()=>pop('三国：烽起山河　·　版本 13.7.3',`<div class="row"><div class="releasePicture">${face('张郃',202)}</div><div class="col grow releaseNotes">
+ <p><strong>弓骑走射</strong>　骑手回身射箭，战马沿原路继续跑。</p>
+ <p><strong>架梯受阻</strong>　部队受控时，军牌显示原因和剩余秒数。</p>
+ <p><strong>边地演武</strong>　备战时点右上角「退出演武」，可回主菜单或重选对阵。</p>
  </div></div><div class="row">${inApk?apkLink('btn hot')+'<small id="updateInfo">'+releaseState()+'</small>':'全程本机存档。不同浏览器与客户端各自保存。'}<div class="grow"></div>${btn('steady',steadyMap?'地图 · 二维':'地图 · 三维','pill')}${btn('close','知道了','btn hot')}</div>`,1020)
 
 // Same origin as the original game. A release changes no slot names or data.
 function welcome83(){
  setupLetter141()
- const build='13.7.2',old=get('buildSeen')
+ const build='13.7.3',old=get('buildSeen')
  if(old!==build){
   const hasSave=old||[...Object.keys(slots),...E.allBooks133.map(b=>'征途-'+b.key)].some(k=>get(k))
   put('buildSeen',build)
@@ -30667,13 +30691,17 @@ A.borderTrial=(key,flip=0)=>{
  const p=E.pending({title:key+' · 边地演武',desc:+flip?repulse[key]:r.tip,season:1,seed:512+r.x,to:r.place,terrain:r.land,mode:'野战',route:'陆路',weather:'晴朗',funds:160,player:left[0].name,opponent:right[0].name,left,right})
  training='border';g={player:p.player,pending:p};deploy()
 }
-A.runMenu=()=>training!=='border'?menuRun():ask('返回营地','本次演武不计胜负，也不会消耗军资。','trialBack',play?'resume':'close','返回')
+A.runMenu=()=>{
+ if(training!=='border')return menuRun()
+ const back=play?'resume':'close'
+ pop('退出边地演武？',`<p class="question">本场演武不会保存，也不影响征战存档。</p><div class="center">${btn(back,play?'继续演武':'继续备战','btn big')}${btn('trialBack','重选对阵','btn big')}${visit?.parent?'':btn('returnHome13','回主菜单','btn big hot')}</div>`,790,back)
+}
 A.leaveBattle=()=>training==='border'?A.runMenu():leaveRun()
 A.runResult=b=>{
  if(training!=='border')return resolveRun(b)
  const {key}=visit
  let msg=visit.flip?repulse[key]:D.regions[key].tip
- return {msg:key+' · 借兵演武',desc:msg,next:btn('borderTrial:'+key+':'+(1-visit.flip),'交换阵营再战')+btn('borderTrial:'+key+':'+visit.flip,'再战一场')+btn('trialBack','返回营地','btn hot')}
+ return {msg:key+' · 借兵演武',desc:msg,next:btn('borderTrial:'+key+':'+(1-visit.flip),'交换阵营再战')+btn('borderTrial:'+key+':'+visit.flip,'再战一场')+btn('trialBack','重选对阵')+(visit.parent?'':btn('returnHome13','回主菜单','btn hot'))}
 }
 A.trialBack=()=>{
  const {key,parent}=visit
@@ -39423,10 +39451,11 @@ function lance(m,x,y,z,long,far=false,short=false){
   m.tri([tip-.29,y+.047,z],[tip-.778,y-.229,z+.069],[tip-.29,y-.067,z],bright)
   m.tri([tip-.29,y+.01,z],[tip-.656,y+.03,z-.189],[tip-.29,y-.065,z],cloth)
 }
-function bow(m,x,y,z,cross){
+function bow(m,x,y,z,cross,mounted=false){
   // 弓梢反曲、弩臂横置。弦尾和箭尾仍与放箭时的右手关节对齐。
   for(const s of signs){
-    const point=(a,b)=>cross?[x+a,y,z+b*s]:[x+a,y+b*s,z+.118*b*s]
+    // 骑射时绕箭杆略侧倾，保持弓长，让下弓梢从马身侧面掠过。
+    const point=(a,b)=>cross?[x+a,y,z+b*s]:mounted?[x+a,y+.788*b*s,z+.627*b*s]:[x+a,y+b*s,z+.118*b*s]
     const span=cross?.541:.729
     m.rod(...point(0,0),...point(.068,span*.38),.047,.038,4,0xc87b31)
     m.rod(...point(.068,span*.38),...point(-.178,span*.83),.039,.033,4,0x983916)
@@ -39908,6 +39937,7 @@ function warrior(m,kind,leader,far,style){
 
   const rider=kind==='骑'||kind==='铁'||kind==='白马'||kind==='弓骑'||kind==='白马弓'
   const archer=kind==='弓'||kind==='弩'||kind==='弓骑'||kind==='白马弓'
+  const mountedBow=rider&&archer
   const halberd=kind==='戟'||kind==='重戟',coat=kind==='重戟'||kind==='铠'||kind==='白毦'||kind==='陷阵'
   const wicker=kind==='藤'&&!leader
   const spear=kind==='枪'||halberd||(rider&&!archer)||kind==='象',unarmed=kind==='逃'||kind==='攀'
@@ -39935,8 +39965,9 @@ function warrior(m,kind,leader,far,style){
       m.rod(x,y+.098,z,x+(k-x)*.18,y+.125,z,.082,.083,6,soot144)
     }
   }
+  // 人马原先共用躯干和披风关节。只拆出弓骑的鞍上部分，马尾、双腿和衣摆留在原位。
+  if(archer&&!leader){m.part=mountedBow?23:1;quiver134(m,far)}
   m.part=1
-  if(archer&&!leader)quiver134(m,far)
   if(kind==='攀'){
     m.rod(-.24,.42,.227,-.302,-.349,-.306,.065,.054,4,boot)
     m.rod(-.24,.408,.219,-.247,.458,.25,.084,.084,5,bronze)
@@ -39952,6 +39983,7 @@ function warrior(m,kind,leader,far,style){
     if(!detailed)m.shell(0,hem-.021,0,.261,.256,hem+.011,1.25,edging,n)
     m.quad([.158,.046,.072],[.164,.044,.025],[.231,hem,.134],[.213,hem,.18],edging)
   }
+  if(mountedBow)m.part=23
   m.shell(0,.017,0,.166,.195,.349,1.418,robe,n)
   m.shell(0,.345,0,.197,.098,.491,1.406,robe,n)
   if(wicker){
@@ -39966,11 +39998,14 @@ function warrior(m,kind,leader,far,style){
     }
   }
   if(scaleCoat){
+    if(mountedBow)m.part=1
     m.shell(0,-.165,0,.246,.182,.037,1.26,plates,n)
+    if(mountedBow)m.part=23
     m.shell(0,.069,0,.189,.207,.32,1.391,plates,n)
     if(!far){
       for(const y of [-.114,-.039,.163,.248]){
         const r=y<0?.196-y*.326:.194+y*.064
+        if(mountedBow)m.part=y<0?1:23
         m.shell(0,y,0,r,r-.001,y+.014,y<0?1.29:1.406,style?0xb38248:0x75503a,n)
       }
       if(style)for(let j=-3;j<=3;j++)for(let i=0;i<3;i++){
@@ -39996,17 +40031,19 @@ function warrior(m,kind,leader,far,style){
     m.box(.191,.048,0,.046,.081,.106,gold)
   }
   m.shell(0,.013,0,.189,.19,.079,1.42,leader?0x6d4633:livery?bright:leather,n)
+  if(mountedBow)m.part=24
   face144(m,style,kind,far,faceTone,armoured,archer)
+  if(mountedBow)m.part=23
   // A dyed shoulder wrap remains visible from the overhead camera. The split
   // tail on a rider hangs clear of the saddle and shares the cape animation.
   m.quad([-.136,.46,-.235],[-.136,.46,.235],[-.245,.281,.264],[-.245,.281,-.264],bright)
   if(rider&&!leader){
-    m.part=12
+    m.part=mountedBow?25:12
     for(const s of signs)m.tri([-.129,.442,.219*s],[-.162,.305,0],[-.617,.122,.187*s],bright)
   }
   if(leader){
     const tint=garb?garb[1]:bright
-    m.part=12
+    m.part=mountedBow?25:12
     const dx=rider?-.736:-.528
     for(const side of signs){
       const tip=[dx,-.439,.427*side],hem=[dx-.061,-.506,.441*side]
@@ -40020,9 +40057,12 @@ function warrior(m,kind,leader,far,style){
     const x=archer?(s<0?.52:.046):unarmed?.158:s<0?.376:.219
     const y=archer?.34:unarmed?.172:.182,z=(archer?.119:.272)*s
     const a=archer&&s<0?.284:x*.511-.075,e=archer?.351:.202
+    if(mountedBow)m.part=23
     if(detailed&&(scaleCoat||style==='关羽'||style==='周瑜'||style==='孙权'||style==='刘备'))
       shoulder144(m,s,plates,style==='赵云'?ivory134:0xc79458)
+    if(mountedBow)m.part=26
     m.rod(0,.409,.21*s,a,e,.349*s,.132,.118,far?4:7,livery?cloth:robe)
+    if(mountedBow)m.part=s<0?18:20
     m.rod(a,e,.349*s,x,y,z,.123,.084,far?4:7,livery?cloth:robe)
     if(!far){
       if(detailed){
@@ -40040,7 +40080,7 @@ function warrior(m,kind,leader,far,style){
     if(unarmed)continue
     if(style&&!archer&&signature134(m,style,s,x,y,z,far))continue
     if(s<0){
-      if(archer)bow(m,x,y,z,kind==='弩')
+      if(archer)bow(m,x,y,z,kind==='弩',mountedBow)
       else if(!rider&&!halberd&&kind!=='短'&&kind!=='象')shield(m,x,y,z,kind,far)
     }else if(!archer){
       m.part=spear?6:13
@@ -40592,6 +40632,10 @@ const polish123=`
 `
 const skinVertex=`
 float j11=joint11.x, phase=suit11.w;
+#ifdef MOUNTED_BOW24
+  // 回用原先的躯干起伏及披风摆动，再绕腰部单独转向。
+  if(j11>=23.)j11=j11==25.?12.:1.;
+#endif
 float walk=pose11.x, strike=pose11.y, stance=pose11.z, speed=pose11.w;
 float stride=phase+clock11*speed;
 float gy=position.y;
@@ -40731,6 +40775,20 @@ if(j11>=18. && j11<=20.){
     transformed.x+=.06*loose;
   }
 }
+#ifdef MOUNTED_BOW24
+  transformed.xz=archerRotation24*transformed.xz;
+#endif
+`
+// 颈部、弓和持弓手对准目标，胸甲只转一部分，肩到肘平滑过渡。
+// 在实例法线变换前转动法线，防止回身时盔甲反光留在原地。
+const mountedNormal24=`
+vec2 rot24=vec2(1.,0.);
+if(joint11.x==24. || (joint11.x>=18. && joint11.x<=20.))rot24=ride24.xy;
+if(joint11.x==23.)rot24=ride24.zw;
+if(joint11.x==25. && position.y>1.391)rot24=ride24.zw;
+if(joint11.x==26.)rot24=normalize(mix(ride24.zw,ride24.xy,smoothstep(.21,.349,abs(position.z))));
+mat2 archerRotation24=mat2(rot24.x,rot24.y,-rot24.y,rot24.x);
+objectNormal.xz=archerRotation24*objectNormal.xz;
 `
 function makeTroops11(T,scene,b,options={}){
   const {X,Z:linearZ,scale=.052,floor:ground=()=>0,ladder=()=>null,roof=()=>0,parapet=()=>null}=options
@@ -40748,8 +40806,8 @@ function makeTroops11(T,scene,b,options={}){
     if(!hues.has(s))hues.set(s,new T.Color(s||0xe6be78))
     return hues.get(s)
   }
-  function paint(hip=0,alpha=1,lit=true,add=false,shadow=false){
-    const id=[hip,alpha,lit,add,shadow].join('-')
+  function paint(hip=0,alpha=1,lit=true,add=false,shadow=false,mountedBow=false){
+    const id=[hip,alpha,lit,add,shadow,mountedBow].join('-')
     if(programs.has(id))return programs.get(id)
     const mat=new (lit?T.MeshLambertMaterial:T.MeshBasicMaterial)({
       side:T.DoubleSide,vertexColors:true,transparent:alpha<1,opacity:alpha,
@@ -40757,6 +40815,7 @@ function makeTroops11(T,scene,b,options={}){
     })
     mat.forceSinglePass=true
     mat.userData.fighter135=!!hip
+    mat.userData.mountedBow=mountedBow
     mat.onBeforeCompile=s=>{
       s.uniforms.clock11=clock
       const vary=shadow?softShadow123:hip?'varying float finish123;\n':''
@@ -40764,6 +40823,8 @@ function makeTroops11(T,scene,b,options={}){
       s.vertexShader=(hip?'attribute vec4 fightPose135;\n':'')+vary+skinHead+s.vertexShader
         .replace('#include <begin_vertex>','#include <begin_vertex>\nsight136=visibility136;\n'+vertex)
         .replace('#include <color_vertex>','#include <color_vertex>\nvColor.rgb*=mix(vec3(1.),suit11.rgb*joint11.y,step(.5,joint11.y));')
+      if(mountedBow)s.vertexShader='#define MOUNTED_BOW24\nattribute vec4 ride24;\n'+s.vertexShader
+        .replace('#include <beginnormal_vertex>','#include <beginnormal_vertex>\n'+mountedNormal24)
       if(shadow)s.fragmentShader=vary+s.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\ndiffuseColor.a*=shade123*(1.-smoothstep(.0,1.,dot(local123,local123)));')
       else if(hip)s.fragmentShader=vary+s.fragmentShader.replace('#include <opaque_fragment>',polish123+'\n#include <opaque_fragment>')
       // 敌我共用实例池。逐实例以固定屏幕网点渐显，保留遮挡和深度写入，
@@ -40792,7 +40853,10 @@ function makeTroops11(T,scene,b,options={}){
         // Release the previous instance buffers before increasing their size.
         geometry.dispose()
       }
-      for(const attr of mat.userData.fighter135?['suit11','pose11','fightPose135']:['suit11','pose11']){
+      const attrs=['suit11','pose11']
+      if(mat.userData.fighter135)attrs.push('fightPose135')
+      if(mat.userData.mountedBow)attrs.push('ride24')
+      for(const attr of attrs){
         const fresh=new T.InstancedBufferAttribute(new Float32Array(size*4),4).setUsage(T.DynamicDrawUsage)
         if(geometry.attributes[attr])fresh.array.set(geometry.attributes[attr].array)
         geometry.setAttribute(attr,fresh)
@@ -40814,6 +40878,11 @@ function makeTroops11(T,scene,b,options={}){
     mesh.geometry.attributes.suit11.setXYZW(i,c.r,c.g,c.b,phase)
     mesh.geometry.attributes.pose11.setXYZW(i,walk,strike,stance,speed)
     mesh.geometry.attributes.fightPose135?.setXYZW(i,actor135?.ready135||0,actor135?.guard135||0,actor135?.recoil135||0,actor135?.arc135||0)
+    const ride=mesh.geometry.attributes.ride24
+    if(ride){
+      const aim=actor135?.aim24||0,chest=actor135?.chest24||0
+      ride.setXYZW(i,cos(aim),sin(aim),cos(chest),sin(chest))
+    }
   }
   function character(kind,officer,far,u){
     // 兵种标签沿用原名。只有首领按造型区分实例池，普通士卒仍跨军团共用同一几何体。
@@ -40821,7 +40890,8 @@ function makeTroops11(T,scene,b,options={}){
     const style=officer&&u?outfit134(u):null
     const key=style?label+'·'+style:label
     if(pools.has(key))return pools.get(key)
-    const group=batch(key,m=>warrior(m,kind,officer,far,style),paint(kind==='象'?3.482:isHorse(kind)?1.391:.847),officer?8:96,label)
+    const mat=paint(kind==='象'?3.482:isHorse(kind)?1.391:.847,1,true,false,false,isHorse(kind)&&hasBow(kind))
+    const group=batch(key,m=>warrior(m,kind,officer,far,style),mat,officer?8:96,label)
     if(style)group.mesh.geometry.userData.officer134=style
     return group
   }
@@ -41311,13 +41381,17 @@ function makeTroops11(T,scene,b,options={}){
     const dist=target?hypot(aimX,aimZ):Infinity
     const move=u.walk||u.fleeing||step>.024
     let facing=g.yaw
-    const turnShot=target&&u.dodge112&&u.next<=.45
+    // 步弓手转身放箭，弓骑只转上身。松弦前会短暂停步，不能在零位移帧
+    // 又让马头去追目标、回看行军令，或在行进与射击之间交替掉头。
+    const mountedBow=!u.sailing&&isHorse(g.kind)&&(hasBow(g.kind)||g.shooting||u.kite)
+    const turnShot=!mountedBow&&target&&u.dodge112&&u.next<=.45
     const pivot=u.wheel125&&u.wheel125.stage!=='run'?u.wheel125.stage:null
     if(pivot){
       const goal=u.wheel125.stage==='in'?u.wheel125.v:u.wheel125.goal
       facing=atan2(Z(goal.y)-zz,X(goal.x)-xx)
     }else if(u.sailing&&u.fleeing)facing=b.shore124?PI/2:u.dir<0?0:PI
     else if(turnShot)facing=atan2(aimZ,aimX)
+    else if(mountedBow&&!u.fleeing)facing=move&&step>.005?atan2(zz-g.z,xx-g.x):g.yaw
     else if(move&&step>.001)facing=atan2(zz-g.z,xx-g.x)
     else if(target&&dist>.001)facing=atan2(aimZ,aimX)
     else if(u.headX79!=null)facing=atan2(u.headY79,u.headX79)
@@ -41394,7 +41468,7 @@ function makeTroops11(T,scene,b,options={}){
     else g.climb=null
     const top=wet?0:roof(u)||0
     g.high=top>0;g.y=top||level(x,y)
-    g.contact=!!(!u.wheel125&&target&&(u.press22===b.tick||dist<(wet?8.43:7.815))&&(!u.ammo||u.kind!=='弓'&&u.kind!=='弩'))
+    g.contact=!!(!u.wheel125&&target&&(u.press22===b.tick||dist<(wet?8.43:7.815))&&(!u.ammo||!hasBow(g.kind)&&u.kind!=='弓'&&u.kind!=='弩'))
     const r=wet?0:max(0,min(1.43,(dist-5.432)*.5))*sat((8.055-dist)/.81)
     g.advance=pivot?0:mix(g.advance,g.contact?r:0,instant?1:sat(dt*5.5))
     if(pivot&&g.pivot125!==pivot){
@@ -41796,9 +41870,9 @@ function makeTroops11(T,scene,b,options={}){
           kit=g.mount148||run>.24?g.kind:marine
           if(run<1)a=atan2(tz-beach,tx-lane)
 
-        }else if(!at&&aim&&hasBow(kit))a=atan2(aim.z-zz,aim.x-xx)
+        }else if(!at&&aim&&hasBow(kit)&&!isHorse(kit))a=atan2(aim.z-zz,aim.x-xx)
         if(g.board152&&at>0)a=atan2(zz-f.z,xx-f.x)
-      }else if(aim&&!aim.u.hidden&&!aim.u.escaped&&hasBow(kit)){
+      }else if(aim&&!aim.u.hidden&&!aim.u.escaped&&hasBow(kit)&&!isHorse(kit)){
         a=atan2(aim.z-zz,aim.x-xx)
       }
       const recoil=f.recoil!=null?sat(1-(time-f.recoil)/.23):0
@@ -41820,7 +41894,7 @@ function makeTroops11(T,scene,b,options={}){
           if(enemy){
             fight=true
             a=atan2(enemy.z-zz,enemy.x-xx)
-            if(hasBow(kit))kit='步'
+            if(hasBow(kit))kit=kit==='白马弓'?'白马':kit==='弓骑'?'骑':'步'
           }
         }
       }
@@ -41828,6 +41902,10 @@ function makeTroops11(T,scene,b,options={}){
       const strike=contactPose135(g,f,kit,fight)
       f.walk=dt||!time?walk:f.walk
       f.x=xx;f.y=yy;f.z=zz;f.yaw=a;f.kit=kit
+      if(isHorse(kit)&&hasBow(kit)){
+        const shoot=!u.fleeing&&!g.board152&&!walk&&!aim?.u.hidden&&!aim?.u.escaped
+        f.aim24=mountedAim24(f,shoot?(g.shooting?g.shot24:aim?.u):null,xx,zz)
+      }else f.aim24=f.chest24=0
       f.s=soldierSize151(g,f)
       const pitch=.147*recoil*cos(hit-a),roll=-.147*recoil*sin(hit-a)
       place(character(kit,f.leader,g.far,u),xx,yy,zz,a,f.s,col,f.phase,f.walk,strike,stance135(f,fight?1:0),11.88,pitch,roll,f.s,f.s,f)
@@ -42102,9 +42180,51 @@ function makeTroops11(T,scene,b,options={}){
       return c
     }
   })()
+  function mountedTarget24(g){
+    const u=g.u
+    if(u.fleeing||u.routed||g.pivot125||g.wall||g.contact)return null
+    // 手动移动时 skirmish 会独立选敌，u.target 有时为空或仍是上一个敌人。
+    // 松弦后以本次真实箭矢的目标为准，收弓前不随下一道命令抢转。
+    if(g.shooting&&g.shot24)return g.shot24
+    if(!u.ammo||!hasBow(g.kind))return null
+    const live=v=>v&&v.hp>0&&!v.routed&&!v.hidden&&!v.escaped&&!v.feign75
+    const free=u.kite||u.intent?.type==='move'
+    let target=free&&u.order&&live(u.chosen)?u.chosen:u.target
+    const range=u.kite?max(330,u.reach+45):u.reach
+    const opening=!time&&!b.setup83&&u.next<.4&&!live(target)
+    if(opening||free&&!(u.order&&live(u.chosen))&&u.intent?.type!=='attack'){
+      let best=Infinity
+      for(const v of b.all){
+        if(v.side===u.side||!live(v))continue
+        const d=(u.x-v.x)**2+((u.y-v.y)*1.75)**2
+        if(d<best){best=d;target=v}
+      }
+    }
+    if(!live(target)||hypot(target.x-u.x,(target.y-u.y)*1.75)>range+12)return null
+    return target
+  }
+  function mountedAim24(m,target,x,z,ready=false){
+    const old=m.aim24||0
+    let goal=0
+    if(target&&(time>0||ready)){
+      const dx=X(target.x)-x,dz=Z(target.y)-z
+      if(dx*dx+dz*dz<.01)return old
+      const c=cos(m.yaw),s=sin(m.yaw)
+      goal=atan2(dz*c-dx*s,dx*c+dz*s)
+    }
+    // 弓始终走短弧。正后方 ±π 跳变时保留原肩，真正换侧时胸甲也走短弧，
+    // 避免马匹拐弯时射手先沿相反方向绕完整一圈。失去目标则从原肩收弓。
+    const initial=ready&&m.aim24==null,step=8.5*dt
+    let aim=initial?goal:target?turn(old,goal,step):old-max(-step,min(step,old))
+    if(abs(aim)>PI+.26)aim-=Math.sign(aim)*2*PI
+    const chest=initial?aim*.71:turn(m.chest24||0,aim*.71,step)
+    m.chest24=abs(chest)>PI?chest-Math.sign(chest)*2*PI:chest
+    return abs(aim)<1e-7?0:aim
+  }
   function company(g){
     const u=g.u,col=colorOf(u),rider=isHorse(g.kind),large=g.kind==='象'
     const target=groups.get(u.target)
+    const aimTarget=rider&&(hasBow(g.kind)||g.shooting)?mountedTarget24(g):null
     const ladderPath=g.wall?.base&&g.wall.top?g.wall:null
     const push124=options.ram124?.(u),carry124=options.carry124?.(u)
     const retreat135=!!(ladderPath&&(u.fleeing||u.climb124?.reversing135)||u.retire135)
@@ -42208,7 +42328,7 @@ function makeTroops11(T,scene,b,options={}){
           const q=queue135(gear.foot135,a,rank,floor(rank/2))
           x=mix(x,q.x,letGo);z=mix(z,q.z,letGo)
         }
-        if(!push124&&(gear.approach135>0||gear.raise135>0))walking=gear.raise135>.94?0:.857
+        if(!push124&&(gear.approach135>0||gear.raise135>0))walking=gear.raise135>.94||u.climb124?.halt157||u.turned?0:.857
         if(crew&&letGo<.562){if(push124)walking=1;climb=true;kit='攀';stance=push124?-2:-3}
       }
       if(ladderPath){
@@ -42246,6 +42366,8 @@ function makeTroops11(T,scene,b,options={}){
       if(!fallingBack&&!climb&&(u.brace||g.contact||u.blow>0||u.rush||u.trail||u.gallop122))stance=1
       if(g.shooting&&!climb&&!fallingBack&&!fighting&&!g.post&&!hasBow(kit)&&!large)
         kit=kit==='白马'?'白马弓':isHorse(kit)?'弓骑':u.kind==='弩'?'弩':'弓'
+      // 末箭射出先收弓再换长兵，避免接敌瞬间骑手上身弹回正前。
+      if(isHorse(kit)&&!hasBow(kit)&&hasBow(m.kit)&&m.aim24)kit=m.kit
       const strike=contactPose135(g,m,kit,fighting)
       if(!fallingBack&&fighting){
         const thrust=(strike*.134-m.ready135*.057)*(onWall||climb?.52:1)
@@ -42256,7 +42378,7 @@ function makeTroops11(T,scene,b,options={}){
       const shift=(arrowHit?.196:.139)*recoil
       x-=cos(hit)*shift;z-=sin(hit)*shift
       // 每人绕自身脚下调头。略微错开角速度，旗手和士兵都不会绕队伍中心画圆。
-      const angular=(rider&&!u.dodge112?4.55:8.7)*(.951+.103*noise(seed+13))
+      const angular=(rider?4.55:8.7)*(.951+.103*noise(seed+13))
       m.yaw=time<=0?heading:turn(m.yaw,heading,dt*angular)
       let stagger=0
       if(m.stagger112){
@@ -42349,6 +42471,8 @@ function makeTroops11(T,scene,b,options={}){
         }
         if(wait&&hypot(m.x-g.x,m.z-g.z)<(rider||large?9:6.8)){x=m.x;z=m.z;y=m.y}
       }
+      if(isHorse(kit)&&hasBow(kit))m.aim24=mountedAim24(m,aimTarget,x,z,g.shooting||!b.setup83&&u.next<.4)
+      else m.aim24=m.chest24=0
       m.kit=kit;m.s=s;m.x=x;m.z=z;m.y=y
       const pace=(rider?10.5:large?7.62:12.46)+(disorder?2.12:0)+noise(seed)*.57
       const pitch=arrowHit?.169*recoil*cos(hit-m.yaw):.117*recoil,roll=arrowHit?-.169*recoil*sin(hit-m.yaw):0
@@ -42454,6 +42578,7 @@ function makeTroops11(T,scene,b,options={}){
       if(g?.wet&&a.type==='stone')g.stoneAt124=a.start
       if(!g||volleys.has(a)||!fromBow(a))continue
       g.looseAt=a.start
+      g.shot24=a.to
     }
     for(const g of groups.values())g.shooting=g.looseAt!=null&&time-g.looseAt<.37
   }
@@ -42468,7 +42593,7 @@ function makeTroops11(T,scene,b,options={}){
     const to=groups.get(a.to)
     const targets=a.skiff133||!to?[]:to.deckCap148?to.men.filter(f=>!f.below148):to.men
     for(let k=start;k<applicants.length;k+=max(1,peers.length)){
-      const m=applicants[k],c=cos(m.yaw),s=sin(m.yaw),body=m.s
+      const m=applicants[k],yaw=m.yaw+(isHorse(m.kit)?m.aim24||0:0),c=cos(yaw),s=sin(yaw),body=m.s
       const seed=m.seed+a.start
       const f=shots.length
       const index=targets.length?floor(noise(seed+63)*targets.length):0
@@ -42772,7 +42897,7 @@ function makeTroops11(T,scene,b,options={}){
       const {mesh,used}=pool
       mesh.count=used;mesh.visible=used>0
       if(!used)continue
-      for(const attr of [mesh.instanceMatrix,mesh.geometry.attributes.suit11,mesh.geometry.attributes.pose11,mesh.geometry.attributes.fightPose135,mesh.geometry.attributes.visibility136]){
+      for(const attr of [mesh.instanceMatrix,mesh.geometry.attributes.suit11,mesh.geometry.attributes.pose11,mesh.geometry.attributes.fightPose135,mesh.geometry.attributes.ride24,mesh.geometry.attributes.visibility136]){
         if(!attr)continue
         attr.clearUpdateRanges();attr.addUpdateRange(0,used*attr.itemSize);attr.needsUpdate=true
       }
@@ -44803,7 +44928,7 @@ function startWar11(b,guard){
      tagX+=dx/len*44;tagY+=dy/len*40
    }
    const imminent156=u.fleeing&&Number.isFinite(u.exitDistance156)&&u.exitDistance156<=116
-   const status=u.turned?'倒戈 '+Math.ceil(u.turned)+'秒':u.insider129?'投诚':imminent156?(u.withdrawn?'将撤离':'将逃脱'):u.skiff124?'逃 · '+u.name:u.fleeing?(u.withdrawn?'撤离':'溃逃'):''
+   const status=B.ladderTag157(u)||(u.turned?'倒戈 '+Math.ceil(u.turned)+'秒':u.insider129?'投诚':imminent156?(u.withdrawn?'将撤离':'将逃脱'):u.skiff124?'逃 · '+u.name:u.fleeing?(u.withdrawn?'撤离':'溃逃'):'')
    const style=status?1:plates134===2&&!seal?1:plates134
    const word=status||(style===2?battleName92(u.rule):style===1?u.name:'')
    const str=word||(u.sailing?boatMark124(u):B.flagKind98(u))+' '+Math.ceil(u.hp)

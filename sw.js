@@ -1,4 +1,4 @@
-const version="13.7.2", revision="9b5835f761b5", sizes={
+const version="13.7.3", revision="ec0f045cd206", sizes={
  "art/captains97.6b3ea9c48530.webp": 80274,
  "art/cities83.d86ab4b6e459.webp": 655330,
  "art/cover.f14762acb03a.webp": 397480,
@@ -76,7 +76,7 @@ const version="13.7.2", revision="9b5835f761b5", sizes={
  "icon.png": 154778,
  "index.html": 1338957,
  "js/capture.a27c0fdc765f.js": 223891,
- "js/fengqi.7416a71e5e8c.js": 2993270,
+ "js/fengqi.7a63c59f2c00.js": 2999895,
  "js/three.ebcbdacfa59b.js": 687221,
  "manifest.webmanifest": 364
 };
