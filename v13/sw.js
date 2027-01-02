@@ -84,7 +84,7 @@ const version="13.8.1", revision="3d73f9d715a2", sizes={
 const base = self.registration.scope
 const pagesBuild=revision
 const prefix = 'fengqi-static:' + base + ':'
-const cacheName = prefix + revision
+const cacheName = prefix + revision + '-stable'
 const urls = Object.keys(sizes)
 function absolute(key){return new URL(key, base).href}
 async function broadcast(state){
@@ -100,30 +100,37 @@ async function warm(){
  async function worker(){
   while(jobs.length){
    const k=jobs.shift(), url=absolute(k)
-   let response=await cache.match(url)
+   let response=await cache.match(url,{ignoreVary:true})
+   if(response && (!response.ok || (await response.clone().arrayBuffer()).byteLength!==sizes[k]))response=undefined
    if(!response){
     const hashed=/\.[a-f0-9]{12}\./.test(k)
     // Unchanged content-addressed assets can be reused offline across releases.
-    if(hashed)for(const key of previous){
-     const hit=await caches.match(url,{cacheName:key})
+    if(hashed)for(const key of previous)try{
+     const hit=await caches.match(url,{cacheName:key,ignoreVary:true})
      if(hit && hit.ok && (await hit.clone().arrayBuffer()).byteLength===sizes[k]){
       await cache.put(url,hit);response=hit;break
      }
-    }
-    if(!response)for(let n=0;n<4;n++){
+    }catch{continue}
+    if(!response)for(let n=0;n<6;n++){
      try{
       const bust='?release='+pagesBuild+'&attempt='+n+'&t='+Date.now()
-      const documentURL=['index.html?v='+revision,'play-now.html'+bust,'index.html'+bust,bust][n]
-      response=await fetch(k==='index.html'?absolute(documentURL):n ? url+bust : url,{cache:k==='index.html'?'no-store':hashed && !n?'default':'no-cache',credentials:'same-origin'})
+      const documentURL=['index.html','play-now.html','./','index.html?v='+revision,'play-now.html'+bust,'index.html'+bust][n]
+      response=await fetch(k==='index.html'?absolute(documentURL):n>1 ? url+bust : url,{cache:k==='index.html'?'no-store':hashed && !n?'no-cache':'no-store',credentials:'same-origin'})
       if(!response.ok || response.type==='opaque')throw Error('Unavailable')
       if(k==='index.html'){
        const html=await response.clone().text()
        if(!html.includes('name="fengqi-version" content="'+version+'"')||!html.includes('</html>')||!urls.filter(x=>x.startsWith('js/')).every(name=>html.includes(name)))throw Error('Different release')
       }else if(hashed && (await response.clone().arrayBuffer()).byteLength!==sizes[k])throw Error('Incomplete')
-      await cache.put(url,response)
+      // Avoid a partial CDN stream, Vary entries and content-encoding
+      // metadata from the network response in the persistent copy.
+      const data=await response.arrayBuffer()
+      if(data.byteLength!==sizes[k])throw Error('Length mismatch')
+      const headers=new Headers(response.headers)
+      for(const name of ['content-encoding','content-length','vary','transfer-encoding'])headers.delete(name)
+      await cache.put(url,new Response(data,{status:200,headers}))
       break
      }catch(e){
-      if(n===3)throw Error(k+': '+e.message)
+      if(n===5)throw Error(k+': '+e.message)
       await new Promise(resolve=>setTimeout(resolve,n===0?400:1600))
      }
     }
@@ -174,7 +181,7 @@ self.addEventListener('fetch',e=>{
  const k=(path===''||path==='play-now.html')?'index.html':path
  if(!Object.hasOwn(sizes,k))return
  e.respondWith((async()=>{
-  const cached=await caches.open(cacheName).then(c=>c.match(absolute(k))).catch(()=>null)
+  const cached=await caches.open(cacheName).then(c=>c.match(absolute(k),{ignoreVary:true})).catch(()=>null)
   if(k==='index.html')return launch(e.request,cached)
   if(cached)return cached
   return fetch(e.request)
