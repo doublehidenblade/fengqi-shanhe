@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="zh-Hans"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>三国：烽起山河</title><meta name="fengqi-version" content="13.8.6"><meta name="description" content="三国单机策略游戏。经营城池，招揽武将，实时指挥攻城与水陆作战。"><link rel="preload" as="image" href="./art/cover.f14762acb03a.webp"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="三国：烽起山河"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#171d1c"><link rel="icon" href="./icon.png"><style>
+<!DOCTYPE html><html lang="zh-Hans"><head><meta charset="UTF-8"><meta name="fengqi-army" content="js/army-field.71ee72b39e4f.glb js/army-near.0932213f8470.glb"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>三国：烽起山河</title><meta name="fengqi-version" content="13.8.7"><meta name="description" content="三国单机策略游戏。经营城池，招揽武将，实时指挥攻城与水陆作战。"><link rel="preload" as="image" href="./art/cover.f14762acb03a.webp"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="三国：烽起山河"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#171d1c"><link rel="icon" href="./icon.png"><style>
 .worksBrief1384{font-size:19px;gap:3px;text-align:left}
 .worksBrief1384 b{color:#ffe09c}
 .worksBrief1384 small{font-size:16px;color:#fff3d2}
@@ -32,7 +32,156 @@
 <div style="margin:22px 0 10px;width:min(74vw,392px);height:8px;padding:2px;border:1px solid #d0ac6880;box-sizing:content-box;background:#102023" role="progressbar" aria-label="载入游戏" aria-valuemin="0" aria-valuemax="5" aria-valuenow="1"><i style="display:block;width:20%;height:100%;background:linear-gradient(90deg,#9a713a,#f4d489);transition:width .18s ease-out"></i></div>
 <span style="color:#ecdfc5;max-width:90vw;font-size:15px">正在载入游戏，首次打开请保持联网…</span></div>
 <script>
-(()=>{const boot=document.getElementById('fqBoot155'),bar=boot.querySelector('[role=progressbar]'),caption=boot.lastElementChild
+try{
+/* Opt-in, page-local counters. No marking, sampling or extra RAF on normal visits. */
+;(()=>{
+ if(!/(?:^|[?&])perf=1(?:&|$)/.test(globalThis.location?.search||'')||globalThis.fqMeter)return
+ const host=document.createElement('div')
+ if(!host.attachShadow||!globalThis.requestAnimationFrame)return
+ const ui=host.attachShadow({mode:'open'})
+ ui.innerHTML=`<style>
+ :host{all:initial;position:fixed;inset:0;pointer-events:none;z-index:2147483647;color-scheme:dark;-webkit-text-size-adjust:100%}
+ #pane{position:absolute;inset:max(5px,env(safe-area-inset-top)) max(5px,env(safe-area-inset-right)) max(5px,env(safe-area-inset-bottom)) max(5px,env(safe-area-inset-left))}
+ :host([rotated]){inset:auto auto auto 100%;top:0;width:100vh;height:100vw;transform:rotate(90deg);transform-origin:0 0}
+ :host([rotated]) #pane{inset:max(5px,env(safe-area-inset-right)) max(5px,env(safe-area-inset-bottom)) max(5px,env(safe-area-inset-left)) max(5px,env(safe-area-inset-top))}
+ section{box-sizing:border-box;position:absolute;pointer-events:auto;user-select:none;-webkit-user-select:none;color:#fff6e3;font:14px/1.5 system-ui,sans-serif;font-variant-numeric:tabular-nums;background:#0c1d20ed;border:1px solid #bda270b0;box-shadow:0 2px 6px #0004;border-radius:7px;max-width:100%;max-height:100%;overflow:auto;overscroll-behavior:contain}
+ button{display:flex;align-items:center;gap:7px;justify-content:space-between;width:100%;padding:6px 9px;cursor:grab;border:0;color:inherit;background:none;font:inherit;font-weight:600;white-space:nowrap;touch-action:none;-webkit-tap-highlight-color:transparent}
+ button:focus-visible{outline:2px solid #efc470;outline-offset:-2px}
+ button:before{content:'⠿';color:#c7b48c}
+ button:after{content:'＋';color:#d8c195}
+ button[aria-expanded=true]:after{content:'−'}
+ b{font-weight:600;color:#92f4c7} small{font-size:12px;color:#d5c4a5}
+ [data-low] b{color:#ffb078}
+ #info{padding:6px 11px 9px;min-width:210px;border-top:1px solid #a990635e}
+ p{margin:2px 0;display:flex;gap:14px;justify-content:space-between;color:#c3cfca}
+ span{color:#fff6e3;white-space:nowrap}
+ </style><div id="pane"><section><button type="button" aria-expanded="false" aria-controls="info" title="点按查看性能，拖动移位"><b></b><small></small></button>
+ <div id="info" hidden>
+ <p>主菜单可见<span></span></p><p>兵模就绪<span></span></p><p>兵模载入用时<span></span></p><p>进战场用时<span></span></p>
+ <p>近 5 秒平均<span></span></p><p>最长帧间隔<span></span></p><p>超过 50 毫秒<span></span></p>
+ <p>兵模 · 近 / 远<span></span></p><p>绘制调用<span></span></p><p>三角面<span></span></p>
+ <small>点标题收起 · 拖动标题移位</small>
+ </div></section></div>`
+ document.body.appendChild(host)
+ const one=s=>ui.querySelector(s),pane=one('#pane'),panel=one('section'),button=one('button'),info=one('#info'),rows=ui.querySelectorAll('p span')
+ let x=0,y=0,rotated=false,drag=null,noTap=false,first=true
+ const limit=(n,max)=>Math.max(0,Math.min(n,max))
+ function move(a,b){
+  x=limit(a,pane.clientWidth-panel.offsetWidth);y=limit(b,pane.clientHeight-panel.offsetHeight)
+  panel.style.left=x+'px';panel.style.top=y+'px'
+ }
+ function layout(){
+  rotated=innerHeight>innerWidth;host.toggleAttribute('rotated',rotated)
+  if(rotated){host.style.width=innerHeight+'px';host.style.height=innerWidth+'px'}else host.style.width=host.style.height=''
+  move(x,first?pane.clientHeight*.24:y)
+  first=false
+ }
+ let hiddenAt=document.hidden?performance.now():null,hiddenTime=0
+ const clock=()=> (hiddenAt??performance.now())-hiddenTime
+ // One ring per clock. The display clock follows browser callbacks. The combat
+ // clock only advances after a successful WebGL draw, including during planning.
+ function samples(){
+  const data=new Float64Array(4096),mask=data.length-1
+  let count=0
+  function add(t){data[count++&mask]=t}
+  function read(t,span){
+   if(count<2)return ['—','—','—']
+   const last=data[(count-1)&mask]
+   if(t-last>=span)return ['0 FPS','—','—']
+   let n=0,worst=0,jank=0,prev=last
+   for(let i=1;i<Math.min(count,data.length)&&prev>t-span;i++){
+    const cur=data[(count-i-1)&mask],delta=prev-cur
+    worst=Math.max(worst,delta)
+    if(delta>50)jank++
+    prev=cur;n++
+   }
+   const fps=last>prev?1000*n/(Math.max(last,t-40)-prev):0
+   return [Math.round(fps)+' FPS',Math.round(worst)+' ms',jank+' 次']
+  }
+  return {add,read,clear(){count=0}}
+ }
+ const page=samples(),game=samples()
+ const sec=n=>n==null?'—':(n*.001).toFixed(2)+' s'
+ const number=n=>n==null?'—':n.toLocaleString('zh-CN')
+ let menu,modelStart,modelEnd,failed,entry,drawTime,inside=false,near,far,calls,triangles,summary,lastPaint=-1e4
+ const write=(node,value)=>{if(node.textContent!==value)node.textContent=value}
+ const title=one('b'),sub=one('button small')
+ function paint(t=clock()){
+  lastPaint=t
+  const fps=(inside?game:page).read(t,1000)[0]
+  write(title,(inside?'战场 ':'页面 ')+fps)
+  write(sub,inside?'入场 '+sec(drawTime):'菜单 '+sec(menu))
+  button.toggleAttribute('data-low',parseInt(fps,10)<30)
+  if(!info.hidden){
+   const avg=inside?game.read(t,5000):summary||page.read(t,5000)
+   const values=[sec(menu),failed?'失败':sec(modelEnd),modelEnd==null?'—':sec(modelEnd-modelStart),sec(drawTime),...avg,
+    near==null?'—':number(near)+(far==null?'':' / '+number(far)),number(calls),number(triangles)]
+   values.forEach((s,i)=>write(rows[i],s))
+   write(one('#info small'),(inside?'战场':summary?'上场结束前':'页面')+' · 点标题收起，拖动移位')
+  }
+ }
+ const meter=globalThis.fqMeter={
+  menu(){menu=clock();lastPaint=-1e4},
+  model(phase){
+   if(phase==='start'){modelStart=clock();modelEnd=null;failed=false}
+   if(phase==='ready')modelEnd=clock()
+   if(phase==='error')failed=true
+   lastPaint=-1e4
+  },
+  enter(){
+   entry=clock();inside=false;drawTime=near=far=calls=triangles=summary=null
+   game.clear()
+  },
+  count(a,b){near=a;far=b},
+  present(data){
+   if(document.hidden)return
+   const now=clock()
+   if(!inside){inside=true;drawTime=entry==null?null:now-entry;lastPaint=-1e4}
+   game.add(now);calls=data.calls;triangles=data.triangles
+  },
+  leave(){
+   if(inside)summary=game.read(clock(),5000)
+   inside=false;lastPaint=-1e4
+  }
+ }
+ document.addEventListener('visibilitychange',()=>{
+  if(document.hidden){hiddenAt??=performance.now();return}
+  if(hiddenAt!=null)hiddenTime+=performance.now()-hiddenAt
+  hiddenAt=null;page.clear();game.clear();lastPaint=-1e4
+ })
+ // Only the floating panel takes input. Screen coordinates rotate with the game.
+ for(const type of ['click','pointerdown','pointerup','touchstart','touchend','touchcancel'])panel.addEventListener(type,e=>e.stopPropagation())
+ button.addEventListener('keydown',e=>{if(e.code==='Space'||e.code==='Enter')e.stopPropagation()})
+ button.onclick=e=>{
+  if(noTap&&e.detail)return
+  info.hidden=!info.hidden;button.setAttribute('aria-expanded',String(!info.hidden))
+  paint();move(x,y)
+ }
+ button.onpointerdown=e=>{
+  if(e.button||drag)return
+  button.setPointerCapture?.(e.pointerId);drag=[e.pointerId,e.clientX,e.clientY,x,y];noTap=false
+ }
+ button.onpointermove=e=>{
+  if(!drag||drag[0]!==e.pointerId)return
+  const dx=e.clientX-drag[1],dy=e.clientY-drag[2]
+  if(!noTap&&dx*dx+dy*dy<25)return
+  noTap=true;move(drag[3]+(rotated?dy:dx),drag[4]+(rotated?-dx:dy))
+ }
+ button.onpointerup=button.onpointercancel=button.onlostpointercapture=e=>{if(drag&&drag[0]===e.pointerId)drag=null}
+ window.addEventListener('resize',layout)
+ if(globalThis.ResizeObserver)new ResizeObserver(()=>move(x,y)).observe(panel)
+ function frame(){
+  if(!document.hidden){
+   const now=clock();page.add(now)
+   if(now-lastPaint>=333)paint(now)
+  }
+  requestAnimationFrame(frame)
+ }
+ paint();layout();requestAnimationFrame(frame)
+})()
+
+}catch(error){console.warn('性能窗未能启动',error)}
+;(()=>{const boot=document.getElementById('fqBoot155'),bar=boot.querySelector('[role=progressbar]'),caption=boot.lastElementChild
  let stage=1,finished=false
  function progress(n,label){
   if(finished||stage>n)return
@@ -56,7 +205,7 @@
   if(!document.querySelector('#screen .cover'))return fail()
   progress(5,'已就绪');finished=true
   window.removeEventListener('load',script,true);clearTimeout(timer)
-  setTimeout(()=>boot.remove(),150)
+  setTimeout(()=>{boot.remove();globalThis.fqMeter?.menu()},150)
  }
  window.addEventListener('load',script,true)
  window.addEventListener('DOMContentLoaded',finish,{once:true})
@@ -6347,7 +6496,7 @@ i.face.seal13{display:inline-grid!important;place-items:center;flex:none;line-he
 .lossActions1382>.btn{margin:0;min-height:46px;padding:6px 17px;font-size:22px}
 .lossActions1382>.btn[data-do=retryLoss1382]{border-color:#8c5422;color:#713a14;background:#ffe6ae}
 .lossActions1382:has(>:nth-child(5))>.btn{padding-inline:9px;font-size:19px}
-</style><main id="game"><section id="screen"></section><aside id="modal"></aside><div id="toast"></div><div id="season"></div></main><script defer src="./js/capture.634fad56e9be.js"></script><script defer src="./js/three.ebcbdacfa59b.js"></script><script defer src="./js/fengqi.0d13a1f44cf2.js"></script><!-- Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
+</style><main id="game"><section id="screen"></section><aside id="modal"></aside><div id="toast"></div><div id="season"></div></main><script defer src="./js/capture.f16b33715979.js"></script><script defer src="./js/three.ebcbdacfa59b.js"></script><script defer src="./js/fengqi.5bf282df507e.js"></script><!-- Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
 Upstream-Name: noto-cjk
 Upstream-Contact: https://github.com/notofonts/noto-cjk/issues
 Source: https://github.com/notofonts/noto-cjk

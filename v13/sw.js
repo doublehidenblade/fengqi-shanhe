@@ -1,4 +1,4 @@
-const version="13.8.6", revision="80d79c524813", sizes={
+const version="13.8.7", revision="7e7be41d4f2e", sizes={
  "art/captains97.e691f5817a34.webp": 180956,
  "art/cities83.d86ab4b6e459.webp": 655330,
  "art/cover.f14762acb03a.webp": 397480,
@@ -74,11 +74,13 @@ const version="13.8.6", revision="80d79c524813", sizes={
  "audio/river.772d4f67f144.mp3": 43580,
  "audio/war.498864a25f5b.mp3": 140852,
  "icon.png": 154778,
- "index.html": 1363443,
- "js/capture.634fad56e9be.js": 225014,
- "js/fengqi.0d13a1f44cf2.js": 3250959,
+ "index.html": 1371406,
+ "js/capture.f16b33715979.js": 225595,
+ "js/fengqi.5bf282df507e.js": 3387687,
  "js/three.ebcbdacfa59b.js": 687221,
  "manifest.webmanifest": 364,
+ "js/army-field.71ee72b39e4f.glb": 733768,
+ "js/army-near.0932213f8470.glb": 1863852,
  "art/map.210d9a98a0d5.webp": 592660
 };
 const base = self.registration.scope
