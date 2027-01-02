@@ -86,6 +86,39 @@ const pagesBuild=revision
 const prefix = 'fengqi-static:' + base + ':'
 const cacheName = prefix + revision + '-stable'
 const urls = Object.keys(sizes)
+const immutable=k=>/\.[a-f0-9]{12}\./.test(k)
+async function asset(k){
+ const url=absolute(k)
+ const hit=await (await caches.open(cacheName)).match(url,{ignoreVary:true})
+ if(hit||!immutable(k))return hit
+ for(const key of await caches.keys())if(key.startsWith(prefix)&&key!==cacheName){
+  const copy=await caches.match(url,{cacheName:key,ignoreVary:true})
+  if(copy?.ok&&(await copy.clone().arrayBuffer()).byteLength===sizes[k])return copy
+ }
+}
+// Keep one valid copy per URL and avoid reserving enough storage for two
+// full editions. Never discard the previous shell while installing.
+async function compact(active){
+ const keep=new Set()
+ const known=new Map(urls.map(k=>[absolute(k),k]))
+ const stores=(await caches.keys()).filter(key=>key.startsWith(prefix))
+ stores.sort((a,b)=>Number(b===cacheName)-Number(a===cacheName))
+ for(const key of stores){
+  const bucket=await caches.open(key)
+  for(const request of await bucket.keys()){
+   const url=request.url,k=known.get(url)
+   if(!k||!immutable(k)){
+    if(active&&(key!==cacheName||!k))await bucket.delete(request)
+    continue
+   }
+   if(keep.has(url)){if(active||key===prefix+revision)await bucket.delete(request);continue}
+   const entry=await bucket.match(request,{ignoreVary:true})
+   if(entry?.ok&&(await entry.arrayBuffer()).byteLength===sizes[k])keep.add(url)
+   else if(active)await bucket.delete(request)
+  }
+  if(active&&key!==cacheName&&!(await bucket.keys()).length)await caches.delete(key)
+ }
+}
 function absolute(key){return new URL(key, base).href}
 async function broadcast(state){
  const windows = await self.clients.matchAll({type:'window',includeUncontrolled:true})
@@ -108,7 +141,7 @@ async function warm(){
     if(hashed)for(const key of previous)try{
      const hit=await caches.match(url,{cacheName:key,ignoreVary:true})
      if(hit && hit.ok && (await hit.clone().arrayBuffer()).byteLength===sizes[k]){
-      await cache.put(url,hit);response=hit;break
+      response=hit;break
      }
     }catch{continue}
     if(!response)for(let n=0;n<6;n++){
@@ -130,7 +163,7 @@ async function warm(){
       await cache.put(url,new Response(data,{status:200,headers}))
       break
      }catch(e){
-      if(n===5)throw Error(k+': '+e.message)
+      if(e.name==='QuotaExceededError')throw Error(k+' · 浏览器离线空间已满，仍可在线游玩');if(n===5)throw Error(k+': '+e.message)
       await new Promise(resolve=>setTimeout(resolve,n===0?400:1600))
      }
     }
@@ -142,12 +175,12 @@ async function warm(){
  await Promise.all([worker(),worker(),worker()])
 }
 self.addEventListener('install',e=>e.waitUntil((async()=>{
- try {await warm();await self.skipWaiting()}
+ try {await compact(false);await warm();await self.skipWaiting()}
  catch(err){await broadcast({error:true,reason:String(err)});throw err}
 })()))
 self.addEventListener('activate',e=>e.waitUntil((async()=>{
  await self.clients.claim()
- for(const key of await caches.keys())if(key.startsWith(prefix)&&key!==cacheName)await caches.delete(key)
+ await compact(true)
  await broadcast({ready:true})
 })()))
 self.addEventListener('message',e=>{
@@ -156,6 +189,9 @@ self.addEventListener('message',e=>{
   try{
    const cache=await caches.open(cacheName)
    const keys=new Set((await cache.keys()).map(r=>r.url))
+   for(const key of await caches.keys())if(key.startsWith(prefix)&&key!==cacheName){
+    for(const r of await (await caches.open(key)).keys())if(immutable(r.url))keys.add(r.url)
+   }
    if(!urls.every(k=>keys.has(absolute(k))))await warm()
    e.source?.postMessage({version,ready:true})
   }catch{e.source?.postMessage({version,error:true})}
@@ -181,7 +217,7 @@ self.addEventListener('fetch',e=>{
  const k=(path===''||path==='play-now.html')?'index.html':path
  if(!Object.hasOwn(sizes,k))return
  e.respondWith((async()=>{
-  const cached=await caches.open(cacheName).then(c=>c.match(absolute(k),{ignoreVary:true})).catch(()=>null)
+  const cached=await asset(k).catch(()=>null)
   if(k==='index.html')return launch(e.request,cached)
   if(cached)return cached
   return fetch(e.request)
