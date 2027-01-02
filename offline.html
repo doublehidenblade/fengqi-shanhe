@@ -1,0 +1,16 @@
+<!doctype html><html lang="zh-Hans"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>烽起山河 · 离线资源</title><style>body{background:#211914;color:#f1dfbd;font:17px/1.75 system-ui;margin:0 auto;max-width:34em;padding:10vh 7vw}h1{font-family:serif;font-size:32px}small{color:#ddad69}a{color:#fbcb7b}section{border-top:1px solid #695334;border-bottom:1px solid #695334;margin:2em 0;padding:1.3em 0;overflow-wrap:anywhere}output{display:block;font-size:21px}p{color:#ddc7a0}</style><small>三国 · 烽起山河</small><h1>离线资源</h1><section aria-live="polite"><output>正在核对本机资源…</output><div></div></section><p>下载完成后，可从原来的地址离线游玩。更新保留本机存档。若下载中断，请联网后重新打开此页。</p><a href="./">返回游戏</a><script>
+const out=document.querySelector('output'),detail=document.querySelector('section div');
+if(!('serviceWorker' in navigator))out.textContent='当前浏览器仅支持联网游玩';
+else{
+ const worker=navigator.serviceWorker;
+ worker.addEventListener('message',({data:m})=>{
+  if(!m||!m.version)return;
+  if(m.error){out.textContent=m.version+' · 离线资源未备齐';detail.textContent=m.reason||'请联网重试'}
+  else if(m.ready){out.textContent=m.version+' · 可离线游玩';detail.textContent='资源已齐备'}
+  else if(m.total){out.textContent=m.version+' · 正在下载';detail.textContent=m.count+' / '+m.total}
+ });
+ Promise.all([worker.register('./sw.js',{updateViaCache:'none'}),fetch('./release.json',{cache:'no-store'}).then(r=>r.ok?r.json():Promise.reject())]).then(([r,build])=>{
+ if(!r.installing)r.active?.postMessage({check:build.version})
+ }).catch(()=>{out.textContent='请检查网络后重试'})
+}
+</script></html>
